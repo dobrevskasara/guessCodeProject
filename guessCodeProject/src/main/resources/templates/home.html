@@ -1,3 +1,167 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"-->
+<!--      th:lang="en">-->
+<!--<head th:replace="~{fragments/layout :: head('Play')}"></head>-->
+<!--<body>-->
+<!--<nav th:replace="~{fragments/layout :: navbar}"></nav>-->
+
+<!--<main class="game-main">-->
+<!--    <div class="game-container">-->
+
+<!--        &lt;!&ndash; NO CHALLENGE TODAY &ndash;&gt;-->
+<!--        <div th:if="${noChallenge}" class="no-challenge-card">-->
+<!--            <div class="no-challenge-icon">🔧</div>-->
+<!--            <h2>No challenge today!</h2>-->
+<!--            <p>Check back tomorrow for a fresh bug to hunt.</p>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; GAME BOARD &ndash;&gt;-->
+<!--        <div th:unless="${noChallenge}">-->
+
+<!--            &lt;!&ndash; Header info &ndash;&gt;-->
+<!--            <div class="game-header">-->
+<!--                <div class="challenge-meta">-->
+<!--                    <span class="badge badge-lang" th:text="${challenge.language}">Java</span>-->
+<!--                    <span class="badge" th:classappend="'badge-' + ${challenge.difficulty.toLowerCase()}"-->
+<!--                          th:text="${challenge.difficulty}">Easy</span>-->
+<!--                    <span th:if="${challenge.category}" class="badge badge-category"-->
+<!--                          th:text="${challenge.category}">Arrays</span>-->
+<!--                </div>-->
+<!--                <h1 class="challenge-title" th:text="${challenge.title}">Challenge Title</h1>-->
+<!--                <p class="challenge-subtitle">Find the line with the bug. You have-->
+<!--                    <strong th:text="${maxAttempts}">6</strong> attempts.</p>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Attempts indicator &ndash;&gt;-->
+<!--            <div class="attempts-row">-->
+<!--                <div class="attempt-dots">-->
+<!--                    <span th:each="i : ${#numbers.sequence(1, maxAttempts)}"-->
+<!--                          class="attempt-dot"-->
+<!--                          th:classappend="${i <= session.attempts ? (session.solved ? 'dot-solved' : 'dot-used') : 'dot-empty'}">-->
+<!--                    </span>-->
+<!--                </div>-->
+<!--                <span class="attempts-text">-->
+<!--                    <span th:if="${!gameOver}" th:text="${attemptsLeft} + ' left'">5 left</span>-->
+<!--                    <span th:if="${session.solved}" class="text-success">✓ Solved!</span>-->
+<!--                    <span th:if="${!session.solved and gameOver}" class="text-error">✗ Game Over</span>-->
+<!--                </span>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Hints row &ndash;&gt;-->
+<!--            <div th:if="${!gameOver}" class="hints-row">-->
+<!--                <button class="hint-btn" id="hintBtn"-->
+<!--                        th:data-used="${session.hintsUsed}"-->
+<!--                        onclick="requestHint()">-->
+<!--                    💡 Hint (<span id="hintsLeft" th:text="${3 - session.hintsUsed}">3</span> left)-->
+<!--                </button>-->
+<!--                <div id="hintDisplay" class="hint-display" style="display:none;"></div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Code panel &ndash;&gt;-->
+<!--            <div class="code-panel">-->
+<!--                <div class="code-header">-->
+<!--                    <span class="code-filename" th:text="${challenge.language == 'Python' ? 'solution.py' : challenge.language == 'JavaScript' ? 'solution.js' : 'Solution.java'}">Solution.java</span>-->
+<!--                    <span class="code-label">Click a line number to guess it</span>-->
+<!--                </div>-->
+<!--                <div class="code-body" id="codeBody">-->
+<!--                    <div th:each="line, iter : ${codeLines}"-->
+<!--                         class="code-line"-->
+<!--                         th:id="'line-' + ${iter.index + 1}"-->
+<!--                         th:classappend="${session.solved and challenge.bugLine == iter.index + 1 ? ' line-correct' :-->
+<!--                                          (!session.solved and gameOver and challenge.bugLine == iter.index + 1 ? ' line-revealed' : '')}">-->
+<!--                        <span class="line-number"-->
+<!--                              th:text="${iter.index + 1}"-->
+<!--                              th:onclick="${gameOver ? '' : 'selectLine(' + (iter.index + 1) + ')'}"-->
+<!--                              th:classappend="${gameOver ? 'no-click' : 'clickable'}">1</span>-->
+<!--                        <code class="line-code" th:text="${line}">code here</code>-->
+<!--                        <span class="line-indicator" th:if="${session.solved and challenge.bugLine == iter.index + 1}">🐛</span>-->
+<!--                        <span class="line-indicator" th:if="${!session.solved and gameOver and challenge.bugLine == iter.index + 1}">🐛</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Guess history &ndash;&gt;-->
+<!--            <div th:if="${!guesses.isEmpty()}" class="guess-history" id="guessHistory">-->
+<!--                <h3 class="guess-history-title">Your guesses</h3>-->
+<!--                <div th:each="guess : ${guesses}"-->
+<!--                     class="guess-row"-->
+<!--                     th:classappend="'guess-' + ${guess.feedback.toLowerCase()}">-->
+<!--                    <span class="guess-line">Line <strong th:text="${guess.guessedLine}">3</strong></span>-->
+<!--                    <span class="guess-feedback">-->
+<!--                        <span th:if="${guess.correct}">✅ Correct!</span>-->
+<!--                        <span th:if="${!guess.correct and guess.feedback == 'TOO_LOW'}">⬆️ Too low — bug is lower down</span>-->
+<!--                        <span th:if="${!guess.correct and guess.feedback == 'TOO_HIGH'}">⬇️ Too high — bug is higher up</span>-->
+<!--                    </span>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Game over / solved panel &ndash;&gt;-->
+<!--            <div th:if="${gameOver}" class="result-panel" id="resultPanel">-->
+<!--                <div th:if="${session.solved}" class="result-solved">-->
+<!--                    <div class="result-icon">🎉</div>-->
+<!--                    <h2>Bug Found!</h2>-->
+<!--                    <p class="result-score">Score: <strong th:text="${session.score}">750</strong></p>-->
+<!--                    <p class="result-attempts">Solved in <strong th:text="${session.attempts}">2</strong> attempt(s)</p>-->
+<!--                </div>-->
+<!--                <div th:if="${!session.solved}" class="result-failed">-->
+<!--                    <div class="result-icon">💀</div>-->
+<!--                    <h2>Bug Escaped!</h2>-->
+<!--                    <p>The bug was on line <strong th:text="${challenge.bugLine}">4</strong></p>-->
+<!--                </div>-->
+
+<!--                <div class="result-explanation">-->
+<!--                    <h4>The Bug:</h4>-->
+<!--                    <p th:text="${challenge.bugDescription}">Bug description</p>-->
+<!--                    <div class="fixed-code-block">-->
+<!--                        <div class="code-header">-->
+<!--                            <span class="code-filename">Fixed Code</span>-->
+<!--                        </div>-->
+<!--                        <pre class="fixed-code"><code th:text="${challenge.fixedCode}">fixed code</code></pre>-->
+<!--                    </div>-->
+<!--                </div>-->
+
+<!--                <div class="result-actions">-->
+<!--                    <a th:href="@{/leaderboard}" class="btn btn-primary">🏆 Leaderboard</a>-->
+<!--                    <sec:authorize access="isAnonymous()">-->
+<!--                        <a th:href="@{/auth/register}" class="btn btn-outline">-->
+<!--                            Save your progress — Register!-->
+<!--                        </a>-->
+<!--                    </sec:authorize>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Line selector modal (appears on line click) &ndash;&gt;-->
+<!--            <div id="confirmModal" class="modal" style="display:none;">-->
+<!--                <div class="modal-card">-->
+<!--                    <p>Guess <strong>line <span id="selectedLineNum">?</span></strong> as the bug?</p>-->
+<!--                    <div class="modal-actions">-->
+<!--                        <button class="btn btn-primary" onclick="confirmGuess()">Confirm</button>-->
+<!--                        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div id="modalOverlay" class="modal-overlay" style="display:none;" onclick="closeModal()"></div>-->
+
+<!--        </div>-->
+<!--    </div>-->
+<!--</main>-->
+
+<!--<footer th:replace="~{fragments/layout :: footer}"></footer>-->
+
+<!--<script th:src="@{/js/game.js}"></script>-->
+<!--<script th:if="${!gameOver}">-->
+<!--    const SESSION_ID = /*[[${session.id}]]*/ 0;-->
+<!--    const GAME_ACTIVE = true;-->
+<!--</script>-->
+<!--<script th:if="${gameOver}">-->
+<!--    const SESSION_ID = 0;-->
+<!--    const GAME_ACTIVE = false;-->
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
@@ -124,8 +288,8 @@
                 <div class="result-actions">
                     <a th:href="@{/leaderboard}" class="btn btn-primary">🏆 Leaderboard</a>
                     <sec:authorize access="isAnonymous()">
-                        <a th:href="@{/auth/register}" class="btn btn-outline">
-                            Save your progress — Register!
+                        <a th:href="@{/register}" class="btn btn-outline">
+                            💾 Save your progress — Register!
                         </a>
                     </sec:authorize>
                 </div>
@@ -157,6 +321,12 @@
 <script th:if="${gameOver}">
     const SESSION_ID = 0;
     const GAME_ACTIVE = false;
+</script>
+<script th:if="${currentUser != null}">
+    const IS_LOGGED_IN = true;
+</script>
+<script th:if="${currentUser == null}">
+    const IS_LOGGED_IN = false;
 </script>
 
 </body>

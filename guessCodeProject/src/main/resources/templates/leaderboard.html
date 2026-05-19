@@ -1,3 +1,128 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+<!--<head th:replace="~{fragments/layout :: head('Leaderboard')}"></head>-->
+<!--<body>-->
+<!--<nav th:replace="~{fragments/layout :: navbar}"></nav>-->
+
+<!--<main class="leaderboard-main">-->
+<!--    <div class="lb-container">-->
+<!--        <div class="lb-header">-->
+<!--            <h1>🏆 Leaderboard</h1>-->
+<!--            <p>Top code debuggers of all time</p>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Tabs &ndash;&gt;-->
+<!--        <div class="lb-tabs">-->
+<!--            <button class="lb-tab active" onclick="showTab('score')">By Score</button>-->
+<!--            <button class="lb-tab" onclick="showTab('streak')">By Streak</button>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Score leaderboard &ndash;&gt;-->
+<!--        <div id="tab-score" class="lb-table-wrap">-->
+<!--            <table class="lb-table">-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th>Rank</th>-->
+<!--                    <th>Player</th>-->
+<!--                    <th>Score</th>-->
+<!--                    <th>Solved</th>-->
+<!--                    <th>Avg Tries</th>-->
+<!--                    <th>Streak</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody>-->
+<!--                <tr th:each="entry, iter : ${topByScore}"-->
+<!--                    th:classappend="${currentUser != null and currentUser.id == entry.user.id ? ' lb-highlight' : ''}">-->
+<!--                    <td class="rank-cell">-->
+<!--                        <span th:if="${iter.index == 0}" class="rank-medal">🥇</span>-->
+<!--                        <span th:if="${iter.index == 1}" class="rank-medal">🥈</span>-->
+<!--                        <span th:if="${iter.index == 2}" class="rank-medal">🥉</span>-->
+<!--                        <span th:if="${iter.index > 2}" th:text="${iter.index + 1}">#4</span>-->
+<!--                    </td>-->
+<!--                    <td class="player-cell">-->
+<!--                        <span class="player-avatar" th:text="${#strings.substring(entry.user.username, 0, 1).toUpperCase()}">A</span>-->
+<!--                        <span th:text="${entry.user.username}">player</span>-->
+<!--                    </td>-->
+<!--                    <td class="score-cell" th:text="${entry.totalScore}">1000</td>-->
+<!--                    <td th:text="${entry.totalSolved}">10</td>-->
+<!--                    <td th:text="${entry.avgAttempts}">2.3</td>-->
+<!--                    <td>-->
+<!--                            <span th:if="${entry.currentStreak > 0}" class="streak-badge"-->
+<!--                                  th:text="'🔥 ' + ${entry.currentStreak}">🔥 5</span>-->
+<!--                        <span th:if="${entry.currentStreak == 0}">—</span>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                <tr th:if="${topByScore.isEmpty()}">-->
+<!--                    <td colspan="6" class="empty-state">No players yet — be the first!</td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Streak leaderboard &ndash;&gt;-->
+<!--        <div id="tab-streak" class="lb-table-wrap" style="display:none;">-->
+<!--            <table class="lb-table">-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th>Rank</th>-->
+<!--                    <th>Player</th>-->
+<!--                    <th>Current Streak</th>-->
+<!--                    <th>Best Streak</th>-->
+<!--                    <th>Total Solved</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody>-->
+<!--                <tr th:each="entry, iter : ${topByStreak}"-->
+<!--                    th:classappend="${currentUser != null and currentUser.id == entry.user.id ? ' lb-highlight' : ''}">-->
+<!--                    <td class="rank-cell" th:text="${iter.index + 1}">#1</td>-->
+<!--                    <td class="player-cell">-->
+<!--                        <span class="player-avatar" th:text="${#strings.substring(entry.user.username, 0, 1).toUpperCase()}">A</span>-->
+<!--                        <span th:text="${entry.user.username}">player</span>-->
+<!--                    </td>-->
+<!--                    <td>-->
+<!--                        <span class="streak-badge" th:text="'🔥 ' + ${entry.currentStreak}">🔥 5</span>-->
+<!--                    </td>-->
+<!--                    <td th:text="${entry.maxStreak}">7</td>-->
+<!--                    <td th:text="${entry.totalSolved}">10</td>-->
+<!--                </tr>-->
+<!--                <tr th:if="${topByStreak.isEmpty()}">-->
+<!--                    <td colspan="5" class="empty-state">No streaks yet!</td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; User's rank callout &ndash;&gt;-->
+<!--        <sec:authorize access="isAuthenticated()">-->
+<!--            <div th:if="${userRank > 0}" class="your-rank-card">-->
+<!--                <p>Your rank: <strong>#<span th:text="${userRank}">5</span></strong></p>-->
+<!--                <a th:href="@{/profile}" class="btn btn-outline btn-sm">View your stats</a>-->
+<!--            </div>-->
+<!--        </sec:authorize>-->
+<!--        <sec:authorize access="isAnonymous()">-->
+<!--            <div class="your-rank-card">-->
+<!--                <p>🔒 <a th:href="@{/auth/register}">Register</a> to save your score and appear on the leaderboard!</p>-->
+<!--            </div>-->
+<!--        </sec:authorize>-->
+
+<!--    </div>-->
+<!--</main>-->
+
+<!--<footer th:replace="~{fragments/layout :: footer}"></footer>-->
+<!--<script th:src="@{/js/main.js}"></script>-->
+<!--<script>-->
+<!--    function showTab(tab) {-->
+<!--        document.getElementById('tab-score').style.display = tab === 'score' ? 'block' : 'none';-->
+<!--        document.getElementById('tab-streak').style.display = tab === 'streak' ? 'block' : 'none';-->
+<!--        document.querySelectorAll('.lb-tab').forEach((btn, i) => {-->
+<!--            btn.classList.toggle('active', (i === 0 && tab === 'score') || (i === 1 && tab === 'streak'));-->
+<!--        });-->
+<!--    }-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -102,7 +227,7 @@
         </sec:authorize>
         <sec:authorize access="isAnonymous()">
             <div class="your-rank-card">
-                <p>🔒 <a th:href="@{/auth/register}">Register</a> to save your score and appear on the leaderboard!</p>
+                <p>🔒 <a th:href="@{/register}">Register</a> to save your score and appear on the leaderboard!</p>
             </div>
         </sec:authorize>
 

@@ -1,11 +1,10 @@
-package mk.ukim.finki.wp.guesscodeproject.service;
-
-
+package mk.ukim.finki.wp.guesscodeproject.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mk.ukim.finki.wp.guesscodeproject.model.CodeChallenge;
 import mk.ukim.finki.wp.guesscodeproject.repository.CodeChallengeRepository;
+import mk.ukim.finki.wp.guesscodeproject.service.IChallengeService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +16,7 @@ import java.util.Optional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ChallengeService {
+public class ChallengeService implements IChallengeService {
 
     private final CodeChallengeRepository challengeRepository;
 

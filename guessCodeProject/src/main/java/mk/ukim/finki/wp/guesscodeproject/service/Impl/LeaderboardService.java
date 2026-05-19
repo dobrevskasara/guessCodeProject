@@ -1,15 +1,15 @@
-package mk.ukim.finki.wp.guesscodeproject.service;
-
+package mk.ukim.finki.wp.guesscodeproject.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import mk.ukim.finki.wp.guesscodeproject.model.LeaderboardEntry;
 import mk.ukim.finki.wp.guesscodeproject.repository.LeaderboardRepository;
+import mk.ukim.finki.wp.guesscodeproject.service.ILeaderboardService;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LeaderboardService {
+public class LeaderboardService implements ILeaderboardService {
 
     private final LeaderboardRepository leaderboardRepository;
 

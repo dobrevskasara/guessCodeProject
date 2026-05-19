@@ -1,9 +1,10 @@
-package mk.ukim.finki.wp.guesscodeproject.service;
+package mk.ukim.finki.wp.guesscodeproject.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mk.ukim.finki.wp.guesscodeproject.model.*;
 import mk.ukim.finki.wp.guesscodeproject.repository.*;
+import mk.ukim.finki.wp.guesscodeproject.service.IGameService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +15,7 @@ import java.util.*;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class GameService {
+public class GameService implements IGameService {
 
     private final GameSessionRepository sessionRepository;
     private final GuessRepository guessRepository;
@@ -24,15 +25,12 @@ public class GameService {
 
     private static final int MAX_ATTEMPTS = 6;
 
-    /**
-     * Get or create a session for today's challenge.
-     * Works for both authenticated users and anonymous players.
-     */
     @Transactional
     public GameSession getOrCreateSession(User user, String sessionToken, CodeChallenge challenge) {
         if (user != null) {
-            // Authenticated user
-            Optional<GameSession> existing = sessionRepository.findByUserAndPlayDate(user, LocalDate.now());
+            Optional<GameSession> existing =
+                    sessionRepository.findByUserAndPlayDate(user, LocalDate.now());
+
             if (existing.isPresent()) return existing.get();
 
             return sessionRepository.save(GameSession.builder()
@@ -41,8 +39,9 @@ public class GameService {
                     .playDate(LocalDate.now())
                     .build());
         } else {
-            // Anonymous user - use session token
-            Optional<GameSession> existing = sessionRepository.findBySessionTokenAndPlayDate(sessionToken, LocalDate.now());
+            Optional<GameSession> existing =
+                    sessionRepository.findBySessionTokenAndPlayDate(sessionToken, LocalDate.now());
+
             if (existing.isPresent()) return existing.get();
 
             return sessionRepository.save(GameSession.builder()
@@ -53,11 +52,10 @@ public class GameService {
         }
     }
 
-    /**
-     * Submit a guess for the buggy line number
-     */
+    @Override
     @Transactional
     public GuessResult submitGuess(Long sessionId, int guessedLine) {
+
         GameSession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
 
@@ -71,9 +69,7 @@ public class GameService {
 
         CodeChallenge challenge = session.getChallenge();
         int correctLine = challenge.getBugLine();
-        int totalLines = challenge.getTotalLines();
 
-        // Determine feedback
         String feedback;
         boolean correct;
 
@@ -88,26 +84,26 @@ public class GameService {
             correct = false;
         }
 
-        // Save the guess
         Guess guess = Guess.builder()
                 .session(session)
                 .guessedLine(guessedLine)
                 .correct(correct)
                 .feedback(feedback)
                 .build();
+
         guessRepository.save(guess);
 
-        // Update session
         session.setAttempts(session.getAttempts() + 1);
 
         if (correct) {
             session.setSolved(true);
             session.setCompletedAt(LocalDateTime.now());
+
             int score = session.calculateScore();
             session.setScore(score);
+
             sessionRepository.save(session);
 
-            // Update leaderboard if logged in
             if (session.getUser() != null) {
                 updateLeaderboard(session.getUser(), session);
             }
@@ -115,8 +111,8 @@ public class GameService {
             sessionRepository.save(session);
         }
 
-        // Get all guesses so far
-        List<Guess> allGuesses = guessRepository.findBySessionOrderByGuessedAtAsc(session);
+        List<Guess> allGuesses =
+                guessRepository.findBySessionOrderByGuessedAtAsc(session);
 
         boolean gameOver = !correct && session.getAttempts() >= MAX_ATTEMPTS;
 
@@ -131,9 +127,6 @@ public class GameService {
         );
     }
 
-    /**
-     * Use a hint - unlocks the next available hint
-     */
     @Transactional
     public String useHint(Long sessionId) {
         GameSession session = sessionRepository.findById(sessionId)
@@ -161,9 +154,6 @@ public class GameService {
         return hint;
     }
 
-    /**
-     * Update leaderboard stats after a successful solve
-     */
     @Transactional
     public void updateLeaderboard(User user, GameSession session) {
         LeaderboardEntry entry = leaderboardRepository.findByUser(user)
@@ -172,11 +162,12 @@ public class GameService {
         entry.setTotalSolved(entry.getTotalSolved() + 1);
         entry.setTotalScore(entry.getTotalScore() + session.getScore());
 
-        // Calculate streak
         LocalDate yesterday = LocalDate.now().minusDays(1);
+
         if (entry.getLastPlayed() != null && entry.getLastPlayed().equals(yesterday)) {
             entry.setCurrentStreak(entry.getCurrentStreak() + 1);
-        } else if (entry.getLastPlayed() == null || !entry.getLastPlayed().equals(LocalDate.now())) {
+        } else if (entry.getLastPlayed() == null ||
+                !entry.getLastPlayed().equals(LocalDate.now())) {
             entry.setCurrentStreak(1);
         }
 
@@ -184,16 +175,19 @@ public class GameService {
             entry.setMaxStreak(entry.getCurrentStreak());
         }
 
-        // Calculate average attempts
-        List<GameSession> solvedSessions = sessionRepository.findSolvedByUser(user);
+        List<GameSession> solvedSessions =
+                sessionRepository.findSolvedByUser(user);
+
         double avgAttempts = solvedSessions.stream()
                 .mapToInt(GameSession::getAttempts)
                 .average()
                 .orElse(0);
+
         entry.setAvgAttempts(Math.round(avgAttempts * 10.0) / 10.0);
 
         entry.setLastPlayed(LocalDate.now());
         entry.setUpdatedAt(LocalDateTime.now());
+
         leaderboardRepository.save(entry);
     }
 
@@ -215,20 +209,5 @@ public class GameService {
 
     public int getMaxAttempts() {
         return MAX_ATTEMPTS;
-    }
-
-    // DTO for guess results
-    public record GuessResult(
-            String feedback,
-            boolean correct,
-            int score,
-            List<Guess> allGuesses,
-            boolean gameOver,
-            Integer correctLine,
-            String bugDescription
-    ) {
-        public GuessResult(String feedback, boolean correct, int score, List<Guess> allGuesses) {
-            this(feedback, correct, score, allGuesses, false, null, null);
-        }
     }
 }

@@ -2,7 +2,7 @@
 //
 //
 //import lombok.RequiredArgsConstructor;
-//import mk.ukim.finki.wp.guesscodeproject.service.UserService;
+//import mk.ukim.finki.wp.guesscodeproject.service.Impl.UserService;
 //import org.springframework.stereotype.Controller;
 //import org.springframework.ui.Model;
 //import org.springframework.web.bind.annotation.*;
@@ -65,8 +65,7 @@
 package mk.ukim.finki.wp.guesscodeproject.web;
 
 import lombok.RequiredArgsConstructor;
-import mk.ukim.finki.wp.guesscodeproject.model.User;
-import mk.ukim.finki.wp.guesscodeproject.service.UserService;
+import mk.ukim.finki.wp.guesscodeproject.service.Impl.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

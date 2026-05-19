@@ -1,19 +1,18 @@
-package mk.ukim.finki.wp.guesscodeproject.service;
-
-
+package mk.ukim.finki.wp.guesscodeproject.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import mk.ukim.finki.wp.guesscodeproject.model.LeaderboardEntry;
 import mk.ukim.finki.wp.guesscodeproject.model.User;
 import mk.ukim.finki.wp.guesscodeproject.repository.LeaderboardRepository;
 import mk.ukim.finki.wp.guesscodeproject.repository.UserRepository;
+import mk.ukim.finki.wp.guesscodeproject.service.IUserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class UserService {
+public class UserService implements IUserService {
 
     private final UserRepository userRepository;
     private final LeaderboardRepository leaderboardRepository;

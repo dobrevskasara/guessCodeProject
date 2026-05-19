@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="admin-main">
+    <div class="admin-container">
+        <h1>⚙️ Admin Dashboard</h1>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Quick Actions -->
+        <div class="admin-card">
+            <h2>Quick Actions</h2>
+            <form th:action="@{/admin/challenges/auto-schedule}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-primary">🤖 Auto-Schedule Next 30 Days</button>
+            </form>
+            <a th:href="@{/admin/challenges}" class="btn btn-outline">📋 Manage All Challenges</a>
+        </div>
+
+        <!-- Upcoming Scheduled -->
+        <div class="admin-card">
+            <h2>📅 Upcoming Schedule</h2>
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Language</th>
+                    <th>Difficulty</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ch : ${scheduledChallenges}">
+                    <td th:text="${ch.scheduledDate}">2025-01-01</td>
+                    <td th:text="${ch.title}">Title</td>
+                    <td th:text="${ch.language}">Java</td>
+                    <td th:text="${ch.difficulty}">Easy</td>
+                </tr>
+                <tr th:if="${scheduledChallenges.isEmpty()}">
+                    <td colspan="4">No challenges scheduled yet. Use auto-schedule above.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Top Players -->
+        <div class="admin-card">
+            <h2>🏆 Top 10 Players</h2>
+            <table class="admin-table">
+                <thead>
+                <tr><th>Rank</th><th>Username</th><th>Score</th><th>Solved</th><th>Streak</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry, i : ${topPlayers}">
+                    <td th:text="${i.index + 1}">#1</td>
+                    <td th:text="${entry.user.username}">player</td>
+                    <td th:text="${entry.totalScore}">1000</td>
+                    <td th:text="${entry.totalSolved}">10</td>
+                    <td th:text="${entry.currentStreak}">3</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

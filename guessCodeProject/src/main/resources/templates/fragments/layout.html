@@ -1,0 +1,118 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+<!--<head th:fragment="head(pageTitle)">-->
+<!--    <meta charset="UTF-8"/>-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>-->
+<!--    <title th:text="${pageTitle != null ? pageTitle + ' | Codegle' : 'Codegle - Daily Code Debug Challenge'}">Codegle</title>-->
+<!--    <link rel="preconnect" href="https://fonts.googleapis.com"/>-->
+<!--    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>-->
+<!--    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>-->
+<!--    <link rel="stylesheet" th:href="@{/css/main.css}"/>-->
+<!--    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐛</text></svg>"/>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--&lt;!&ndash; NAVBAR &ndash;&gt;-->
+<!--<nav th:fragment="navbar" class="navbar">-->
+<!--    <div class="nav-container">-->
+<!--        <a th:href="@{/}" class="nav-brand">-->
+<!--            <span class="brand-icon">🐛</span>-->
+<!--            <span class="brand-name">Codegle</span>-->
+<!--        </a>-->
+
+<!--        <div class="nav-links">-->
+<!--            <a th:href="@{/}" class="nav-link">Play</a>-->
+<!--            <a th:href="@{/leaderboard}" class="nav-link">Leaderboard</a>-->
+
+<!--            <sec:authorize access="isAuthenticated()">-->
+<!--                <a th:href="@{/login}" class="nav-link">Login</a>-->
+<!--                <a th:href="@{/register}" class="nav-btn nav-btn-primary">Register</a>-->
+<!--                <a th:href="@{/logout}" class="nav-btn nav-btn-outline">Logout</a>-->
+<!--            </sec:authorize>-->
+
+<!--            <sec:authorize access="hasRole('ADMIN')">-->
+<!--                <a th:href="@{/admin}" class="nav-link nav-admin">Admin</a>-->
+<!--            </sec:authorize>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</nav>-->
+
+<!--&lt;!&ndash; MAIN CONTENT &ndash;&gt;-->
+<!--<main th:fragment="content">-->
+<!--    &lt;!&ndash; Override this fragment in pages &ndash;&gt;-->
+<!--</main>-->
+
+<!--&lt;!&ndash; FOOTER &ndash;&gt;-->
+<!--<footer class="footer">-->
+<!--    <div class="footer-inner">-->
+<!--        <p>Codegle &mdash; Find the bug. Every day.</p>-->
+<!--        <p class="footer-sub">A new code challenge drops at midnight 🕛</p>-->
+<!--    </div>-->
+<!--</footer>-->
+
+<!--<script th:src="@{/js/main.js}"></script>-->
+<!--</body>-->
+<!--</html>-->
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' | Codegle' : 'Codegle - Daily Code Debug Challenge'}">Codegle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐛</text></svg>"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="brand-icon">🐛</span>
+            <span class="brand-name">Codegle</span>
+        </a>
+
+        <div class="nav-links">
+            <a th:href="@{/}" class="nav-link">Play</a>
+            <a th:href="@{/leaderboard}" class="nav-link">Leaderboard</a>
+
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/profile}" class="nav-link" sec:authentication="name">Profile</a>
+                <a th:href="@{/logout}" class="nav-btn nav-btn-outline">Logout</a>
+            </sec:authorize>
+
+            <sec:authorize access="isAnonymous()">
+                <a th:href="@{/login}" class="nav-link">Login</a>
+                <a th:href="@{/register}" class="nav-btn nav-btn-primary">Register</a>
+            </sec:authorize>
+
+            <sec:authorize access="hasRole('ADMIN')">
+                <a th:href="@{/admin}" class="nav-link nav-admin">Admin</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main th:fragment="content">
+    <!-- Override this fragment in pages -->
+</main>
+
+<!-- FOOTER -->
+<footer th:fragment="footer" class="footer">
+    <div class="footer-inner">
+        <p>Codegle &mdash; Find the bug. Every day.</p>
+        <p class="footer-sub">A new code challenge drops at midnight 🕛</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

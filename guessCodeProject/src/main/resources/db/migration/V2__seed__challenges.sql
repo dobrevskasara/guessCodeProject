@@ -1,0 +1,76 @@
+INSERT INTO code_challenges
+(title, language, difficulty, buggy_code, fixed_code, bug_description, bug_line, hint1, hint2, hint3, category) VALUES
+
+                                                                                                                    ('Off-by-one in Array Loop', 'Java', 'EASY',
+                                                                                                                     'for (int i = 0; i <= arr.length; i++) sum += arr[i];',
+                                                                                                                     'for (int i = 0; i < arr.length; i++) sum += arr[i];',
+                                                                                                                     'Loop goes out of bounds', 1,
+                                                                                                                     'Check loop condition',
+                                                                                                                     'Compare with length',
+                                                                                                                     'Use < instead of <=',
+                                                                                                                     'LOOPS'),
+
+                                                                                                                    ('Null Check Missing', 'Java', 'EASY',
+                                                                                                                     'return s.toUpperCase();',
+                                                                                                                     'if (s == null) return null; return s.toUpperCase();',
+                                                                                                                     'NullPointerException risk', 1,
+                                                                                                                     'What if null?',
+                                                                                                                     'Validate input',
+                                                                                                                     'Add null check',
+                                                                                                                     'NULL'),
+
+                                                                                                                    ('Wrong Fibonacci', 'Java', 'EASY',
+                                                                                                                     'return fib(n-1) + fib(n-3);',
+                                                                                                                     'return fib(n-1) + fib(n-2);',
+                                                                                                                     'Wrong recursion', 1,
+                                                                                                                     'Check formula',
+                                                                                                                     'Fibonacci uses n-2',
+                                                                                                                     'Fix recursion',
+                                                                                                                     'RECURSION'),
+
+                                                                                                                    ('Factorial Stack Overflow', 'Java', 'MEDIUM',
+                                                                                                                     'return n * factorial(n);',
+                                                                                                                     'return n * factorial(n-1);',
+                                                                                                                     'Infinite recursion', 1,
+                                                                                                                     'Missing decrement',
+                                                                                                                     'Base case ok?',
+                                                                                                                     'Fix argument',
+                                                                                                                     'RECURSION');
+
+INSERT INTO code_challenges (title, language, difficulty, buggy_code, fixed_code, bug_description, bug_line, hint1, hint2, hint3, category) VALUES
+
+                                      ('String Comparison Bug', 'Java', 'EASY',
+                                       'return role == "ADMIN";',
+                                       'return "ADMIN".equals(role);',
+                                       'Wrong string comparison', 1,
+                                       '== vs equals',
+                                       'Reference vs value',
+                                       'Use equals',
+                                       'STRING'),
+
+                                      ('Division by Zero', 'Java', 'EASY',
+                                       'return sum / nums.length;',
+                                       'if(nums.length==0) return 0; return sum / nums.length;',
+                                       'Division by zero risk', 1,
+                                       'Empty array?',
+                                       'Check length',
+                                       'Add guard',
+                                       'MATH'),
+
+                                      ('Wrong List Index', 'Java', 'EASY',
+                                       'list.get(list.size());',
+                                       'list.get(list.size()-1);',
+                                       'Index out of bounds', 1,
+                                       'Zero indexing',
+                                       'Last index?',
+                                       'Use size-1',
+                                       'LIST'),
+
+                                      ('Boolean Logic Error', 'Java', 'MEDIUM',
+                                       'return age >= 18 || isCitizen;',
+                                       'return age >= 18 && isCitizen;',
+                                       'Wrong operator', 1,
+                                       'Both needed?',
+                                       'Check logic',
+                                       'Use AND',
+                                       'LOGIC');

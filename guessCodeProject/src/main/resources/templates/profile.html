@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="profile-main">
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">A</div>
+            <div class="profile-info">
+                <h1 th:text="${user.username}">username</h1>
+                <p class="profile-since">Member since <span th:text="${#temporals.format(user.createdAt, 'MMM yyyy')}">Jan 2025</span></p>
+                <p th:if="${userRank > 0}">Global rank: <strong>#<span th:text="${userRank}">5</span></strong></p>
+            </div>
+        </div>
+
+        <!-- History grid -->
+        <div class="history-section">
+            <h2>🗓️ Play History</h2>
+
+            <div th:if="${history.isEmpty()}" class="empty-history">
+                <p>No games played yet — <a th:href="@{/}">start playing!</a></p>
+            </div>
+
+            <div class="history-grid" th:unless="${history.isEmpty()}">
+                <div th:each="session : ${history}"
+                     class="history-card"
+                     th:classappend="${session.solved ? ' card-solved' : ' card-failed'}">
+                    <div class="history-date"
+                         th:text="${#temporals.format(session.playDate, 'MMM d')}">May 5</div>
+                    <div class="history-result">
+                        <span th:if="${session.solved}">✅</span>
+                        <span th:if="${!session.solved}">❌</span>
+                    </div>
+                    <div class="history-detail" th:if="${session.solved}">
+                        <span th:text="${session.attempts}">2</span> tries
+                    </div>
+                    <div class="history-score" th:if="${session.solved}"
+                         th:text="${session.score}">750</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-section" th:unless="${history.isEmpty()}">
+            <h2>📊 Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${history.size()}">20</div>
+                    <div class="stat-label">Games Played</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value"
+                         th:text="${history.stream().filter(s -> s.solved).count()}">15</div>
+                    <div class="stat-label">Solved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value"
+                         th:text="${#numbers.formatDecimal(history.stream().filter(s -> s.solved).count() * 100.0 / history.size(), 0, 0) + '%'}">75%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value"
+                         th:text="${history.stream().filter(s -> s.solved).mapToInt(s -> s.score).sum()}">10500</div>
+                    <div class="stat-label">Total Score</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
